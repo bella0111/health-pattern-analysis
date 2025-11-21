@@ -1,0 +1,108 @@
+
+---
+title: "응용R프로그래밍 기말 프로젝트 "
+author: "Team H"
+date: "2023-11-24"
+output: html_document
+---
+
+### 데이터
+```{r setup, include=FALSE}
+# 필요한 패키지 불러오기
+library(readxl)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+
+# 데이터 불러오기
+wages_data <- read_excel("C:/Users/user/Documents/r_programming_2/Your_excel_file.xlsx")
+
+```
+
+
+### 엑셀 파일에서 최저임금 데이터 불러오기
+```{r read_excel_chunk, echo=FALSE}
+# 데이터 불러오기
+excel_data <- read_excel("C:/Users/user/Documents/r_programming_2/Your_excel_file.xlsx")
+
+# 연도별 최저임금 그래프 생성
+print(ggplot(excel_data, aes(x = 연도, y = 최저임금)) +
+      geom_line() +
+      geom_point() +
+      labs(title = "연도별 최저임금 변동 그래프", x = "연도", y = "최저임금") +
+      theme_minimal())
+
+```
+
+
+### Wages 의 결측값 제거
+```{r unique_label_for_removing_missing_values}
+# 전체 데이터프레임에서 Wages 열의 결측값 제거
+wages_data <- na.omit(wages_data)
+
+```
+
+
+
+### 최저임금과 총 지수의 표준편차 계산
+```{r remove_missing_values}
+consumer_data <- read_excel("C:/Users/user/Documents/r_programming_2/소비자 물가.xlsx")
+
+# 최저임금과 총지수의 표준편차 계산
+std_dev_wages <- sd(wages_data$최저임금)
+std_dev_consumer <- sd(consumer_data$총지수)
+
+cat("최저임금의 표준편차:", std_dev_wages, "\n")
+cat("총지수의 표준편차:", std_dev_consumer, "\n")
+
+```
+
+
+### 연도별 소비자 물가 지수 등가률 그래프
+```{{r create_consumer_price_index_plot, echo=FALSE}
+# 연도별 최저임금 그래프 생성
+print(ggplot(consumer_data, aes(x = 연도, y = 총지수)) +
+      geom_line() +
+      geom_point() +
+      labs(title = "연도별 소비자 물가 지수 등가률 그래프", x = "연도", y = "총지수") +
+      theme_minimal())
+```
+
+
+### 연도별 최저 임금 과 소비자 물가 지수 등가률에 대한 산점도 그래프 (1)
+
+```{r create_scatter_plot, echo=FALSE}
+
+# '연도'를 기준으로 데이터프레임 합치기
+merged_data <- inner_join(wages_data, consumer_data, by = "연도")
+
+# ggplot을 사용하여 산점도 그래프 그리기
+ggplot(merged_data, aes(x = 최저임금, y = 총지수)) +
+  geom_point(color = "blue", size = 3) +
+  labs(x = "최저임금", y = "총지수", title = "최저임금과 총지수의 산점도") +
+  theme_minimal() +
+  annotate("text", x = 8000, y = 5, 
+           label = paste("최저임금의 표준편차:", round(std_dev_wages, 2)), color = "red") +
+  annotate("text", x = 8000, y = 4.5, 
+           label = paste("총지수의 표준편차:", round(std_dev_consumer, 2)), color = "red")
+
+
+
+```
+
+
+
+### 최저임금과 소비자 물가 지수 등가률의 산점도 그래프 (2)
+```{r create_colored_scatter_plot, echo=FALSE}
+
+library(ggplot2)
+
+# ggplot을 사용하여 산점도 그래프 그리기
+ggplot(merged_data, aes(x = 연도, y = 총지수, color = 최저임금)) +
+  geom_point(size = 3) +
+  labs(title = "연도별 소비자 물가 지수 등가률 및 최저임금의 산점도", x = "연도", y = "총지수", color = "최저임금") +
+  scale_color_gradient(low = "blue", high = "red") +  # 최저임금에 따라 색상을 그라데이션으로 표시
+  theme_minimal()
+
+```
+```

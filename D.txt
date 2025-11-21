@@ -1,0 +1,10 @@
+library(ggplot2)
+
+# 파일 경로
+file_path <- "C:/Users/user/Documents/r_programming_2/소비자 물가.xlsx"
+
+# 엑셀 파일에서 데이터 읽기
+consumer_data <- read_excel(file_path)
+
+file_path <- "C:/Users/user/Documents/r_programming_2/Your_excel_file.xlsx"
+excel_data <- read_excel(file_path)
